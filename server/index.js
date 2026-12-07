@@ -3,7 +3,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { openDb } from "./db/index.js";
 import { createHub } from "./hub.js";
-import { requireMember } from "./access.js";
+import { requireMember, lanOnly } from "./access.js";
+import { createDevices, devicesConfig } from "./devices/index.js";
 import { createGoogle } from "./google/index.js";
 import { localDate } from "./logic/dates.js";
 
@@ -30,8 +31,11 @@ const db = openDb(dbFile);
 const google = process.env.GOOGLE_CLIENT_ID
   ? createGoogle(db, { clientId: process.env.GOOGLE_CLIENT_ID, clientSecret: process.env.GOOGLE_CLIENT_SECRET, today: () => localDate(now()), nudgeMs: 3000 })
   : undefined;
-const hub = createHub(db, { now, dbFile, google });
+// Lights, thermostats and cameras (optional): openHAB, Home Assistant, UniFi Protect, go2rtc. See docs/SMART-HOME.md.
+const devices = createDevices(db, devicesConfig());
+const hub = createHub(db, { now, dbFile, google, devices });
 google?.start();
+devices.start();
 hub.listen(port, host, () => {
   console.log(`House Hub running on http://${host}:${port}  (db: ${dbFile})`);
   console.log("Open it from another device using this computer's LAN IP address.");
@@ -40,6 +44,7 @@ hub.listen(port, host, () => {
 if (team && aud) {
   const pub = express();
   pub.use(requireMember(db, { team, aud }));
+  pub.use(lanOnly);
   pub.use(hub);
   pub.listen(publicPort, "127.0.0.1", () => console.log(`Signed-in access for the tunnel on http://127.0.0.1:${publicPort}`));
 } else if (team || aud) {
