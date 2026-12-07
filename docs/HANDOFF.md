@@ -21,7 +21,7 @@ Milestone 1 is implemented (see the PR and `docs/MILESTONE-1.md` for the criteri
 
 ## Explicitly out of scope
 
-- Home automation / device ingestion. Do **not** build `POST /api/device/tasks` or API keys (`POST /api/tasks` is the family's task editor, not the device endpoint); keep the schema ready (`source`, `external_id`, `source_meta`) and the design documented.
+- Device task ingestion. (Lights, thermostat and camera popups were added later at Bill's request: see [`SMART-HOME.md`](SMART-HOME.md).) Do **not** build `POST /api/device/tasks` or API keys (`POST /api/tasks` is the family's task editor, not the device endpoint); keep the schema ready (`source`, `external_id`, `source_meta`) and the design documented.
 - Cloud hosting, tunnels, any internet exposure.
 - Accounts, passwords, sessions, OAuth. v1 is a "Who are you?" role picker (Housekeeper / Family) stored in `localStorage`, with the LAN-trust assumption documented. Do not present it as security.
 - Push notifications, email/SMS.

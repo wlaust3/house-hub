@@ -1,0 +1,10 @@
+# go2rtc for House Hub's camera popups (live video). See docs/SMART-HOME.md.
+# Copy to /opt/apps/house-hub/data/go2rtc.yaml on pi5-server: go2rtc writes the camera streams House Hub
+# gives it back into this file, so it must be writable and must not live in the git checkout.
+api:
+  listen: "127.0.0.1:1984"   # only Caddy and House Hub talk to it
+  base_path: "/video"        # Caddy serves it at http://house.lan/video/
+rtsp:
+  listen: ""                 # not needed: go2rtc only reads from Protect
+webrtc:
+  listen: ":8555"            # WebRTC media; without a firewall opening the browser falls back to MSE over the WebSocket
