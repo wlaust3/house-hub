@@ -2,7 +2,7 @@ import { FormEvent, useState } from "react";
 import { api } from "../api";
 import { t } from "../i18n";
 import { useLoad, errorText } from "../hooks";
-import type { GoogleCalendarChoice, GoogleStatus, Member, MemberRole, TestMode } from "../types";
+import type { Camera, CameraList, GoogleCalendarChoice, GoogleStatus, Member, MemberRole, TestMode } from "../types";
 import { inTestMode, setTestMode } from "../role";
 import { dayLong, stamp } from "../format";
 import { ErrorBanner, LinkButton, PageHeader, PrimaryButton, SecondaryButton, Section } from "../components/ui";
@@ -111,6 +111,47 @@ function TestModeCard({ onChange }: { onChange: (m: TestMode | null) => void }) 
         <PrimaryButton onClick={() => void start()}>{here ? t("test.changeDate") : t("test.start")}</PrimaryButton>
       </div>
       {data.active && <SecondaryButton danger onClick={() => void leave()}><Icon name="trash" size={20} />{t("test.leave")}</SecondaryButton>}
+    </Section>
+  );
+}
+
+/** Which cameras pop up on screens when they see someone, and what they are called. */
+function CameraRow({ cam, video, onSaved, setProblem }: { cam: Camera; video: boolean; onSaved: () => void; setProblem: (s: string | null) => void }) {
+  const [label, setLabel] = useState(cam.name === cam.camera_name ? "" : cam.name);
+  const save = async (b: { popup?: boolean; label?: string }) => {
+    try { await api(`/cameras/${encodeURIComponent(cam.id)}`, "PATCH", b); setProblem(null); onSaved(); } catch (e) { setProblem(errorText(e)); }
+  };
+  return (
+    <li className="cam-row">
+      <img className="cam-thumb" src={`/api/cameras/${encodeURIComponent(cam.id)}/snapshot`} alt={t("camera.picture", { name: cam.name })} loading="lazy" />
+      <div className="grow stack">
+        <label className="field">
+          <span>{t("camera.nameLabel")}</span>
+          <input type="text" value={label} maxLength={40} placeholder={cam.camera_name} onChange={(e) => setLabel(e.target.value)}
+            onBlur={() => { if (label !== (cam.name === cam.camera_name ? "" : cam.name)) void save({ label }); }} />
+        </label>
+        {!cam.connected && <span className="tag">{t("camera.offline")}</span>}
+        <button type="button" className={`btn toggle${cam.popup ? " on" : ""}`} aria-pressed={cam.popup} onClick={() => void save({ popup: !cam.popup })}>
+          <Icon name={cam.popup ? "check" : "camera"} size={20} />{t("camera.popup")}
+        </button>
+        {cam.popup && (!video ? <p className="hint">{t("camera.noVideo")}</p> : !cam.stream && <p className="hint">{t("camera.noStream")}</p>)}
+      </div>
+    </li>
+  );
+}
+
+function CamerasCard() {
+  const { data, error, reload } = useLoad(() => api<CameraList>("/cameras"), [], 0);
+  const [problem, setProblem] = useState<string | null>(null);
+  if (!data?.has.cameras) return null;
+  return (
+    <Section title={t("camera.title")} icon="camera" hint={t("camera.hint")}>
+      <ErrorBanner message={problem ?? error ?? (data.problem ? t("camera.problem") : null)} />
+      {data.cameras.length === 0 && !data.problem ? <p className="hint">{t("camera.none")}</p> : (
+        <ul className="cam-rows">
+          {data.cameras.map((c) => <CameraRow key={`${c.id}-${c.name}`} cam={c} video={data.has.video} onSaved={() => void reload()} setProblem={setProblem} />)}
+        </ul>
+      )}
     </Section>
   );
 }
@@ -224,6 +265,7 @@ export function SettingsScreen({ onTestModeChange }: { onTestModeChange: (m: Tes
         </Section>
         <div className="side">
           <GoogleCard />
+          <CamerasCard />
           <TestModeCard onChange={onTestModeChange} />
           <LinkButton to="/history" icon="history">{t("settings.history")}</LinkButton>
         </div>

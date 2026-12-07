@@ -104,3 +104,22 @@ export type TaskDef = TaskOptions & {
 export type OneOff = TaskOptions & { id: number; title: string; notes: string; due_date: string; visit_date: string; rolled_from: string | null };
 
 export type LogRow = { id: number; at: string; actor: string; action: string; entity: string; entity_id: number | null; detail: Record<string, unknown>; test: boolean };
+
+// ---------- lights, thermostats, cameras ----------
+export type DeviceSources = { lights: boolean; climate: boolean; cameras: boolean; video: boolean };
+export type Thermostat = {
+  id: string; name: string; current: number | null; target: number | null; mode: string; modes: string[];
+  fan: string | null; fans: string[]; min: number; max: number; step: number; available: boolean;
+};
+export type RoomLight = { id: string; name: string; kind: "dimmer" | "switch"; on: boolean; level: number | null; available: boolean };
+export type RoomDef = { id: number; name: string; floor: string | null; sort: number; climate_id: string | null };
+export type Room = RoomDef & { temperature: number | null; thermostat: Thermostat | null; lights: RoomLight[] };
+export type HouseView = { has: DeviceSources; problems: string[]; rooms: Room[] };
+export type HouseSetup = {
+  has: DeviceSources; problems: string[]; rooms: RoomDef[];
+  lights: { id: string; name: string; kind: "dimmer" | "switch"; room_id: number | null; label: string | null }[];
+  climates: { id: string; name: string; thermostat: boolean }[];
+};
+export type Thermostats = { has: DeviceSources; problems: string[]; thermostats: Thermostat[] };
+export type Camera = { id: string; name: string; camera_name: string; popup: boolean; connected: boolean; stream: string | null };
+export type CameraList = { has: DeviceSources; video_base: string | null; problem?: boolean; cameras: Camera[] };

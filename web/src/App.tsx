@@ -13,6 +13,10 @@ import { TaskFormScreen } from "./screens/TaskForm";
 import { CalendarScreen } from "./screens/Calendar";
 import { HistoryScreen } from "./screens/History";
 import { SettingsScreen } from "./screens/Settings";
+import { RoomsScreen } from "./screens/Rooms";
+import { RoomSetupScreen } from "./screens/RoomSetup";
+import { ThermostatScreen } from "./screens/Thermostat";
+import { CameraPopup } from "./components/CameraPopup";
 import type { Me, TestMode } from "./types";
 import { dayLong } from "./format";
 import { PageHeader, Tone } from "./components/ui";
@@ -53,6 +57,8 @@ const NAV: NavItem[] = [
   { id: "requests", to: "/requests", key: "nav.requests", icon: "inbox", tone: "request" },
   { id: "schedule", to: "/schedule", key: "nav.schedule", icon: "clock", tone: "schedule" },
   { id: "calendar", to: "/calendar", key: "home.calendar", icon: "calendar", tone: "schedule" },
+  { id: "rooms", to: "/rooms", key: "nav.rooms", icon: "bulb", tone: "neutral" },
+  { id: "thermostat", to: "/thermostat", key: "nav.thermostat", icon: "thermo", tone: "neutral" },
   { id: "tasks", to: "/tasks", key: "nav.tasks", icon: "list", familyOnly: true, tone: "tasks" },
   { id: "history", to: "/history", key: "nav.history", icon: "history", familyOnly: true, tone: "neutral" },
   { id: "settings", to: "/settings", key: "nav.settings", icon: "sliders", familyOnly: true, tone: "neutral" },
@@ -134,6 +140,9 @@ export function App() {
   else if (path === "/more") screen = <More role={role} />;
   else if (path === "/schedule") screen = <ScheduleScreen role={role} />;
   else if (path === "/calendar") screen = <CalendarScreen role={role} />;
+  else if (path === "/rooms") screen = <RoomsScreen role={role} />;
+  else if (role === "family" && path === "/rooms/setup") screen = <RoomSetupScreen />;
+  else if (path === "/thermostat") screen = <ThermostatScreen />;
   else if (path === "/end-of-day" && role === "housekeeper") screen = <EndOfDayScreen go={go} />;
   else if (role === "family" && path === "/tasks") screen = <TasksScreen />;
   else if (role === "family" && path === "/tasks/new") screen = <TaskFormScreen key="new" id={null} presetDate={params.get("date")} today={today || browserToday()} go={go} />;
@@ -177,6 +186,7 @@ export function App() {
         )}
         {screen}
       </main>
+      <CameraPopup />
 
       <nav className="tabs" aria-label={t("nav.label")}>
         {NAV.slice(0, 3).map((n) => (
