@@ -13,7 +13,9 @@ A small web app that runs **on a computer inside your house** (no cloud) so a ho
 
 Recurring tasks that roll forward when unchecked; an arrival screen (today + coming up) and an end-of-day "All done" check-off; an optional calendar; one-off tasks from family; a grocery list; her requests with statuses submitted / approved / done; a Mon/Thu/Sat schedule where she can mark a day out in two taps; plus (if simple) a check-off log, per-task notes, and a due-soon list. Full details and acceptance criteria: [`docs/MILESTONE-1.md`](docs/MILESTONE-1.md).
 
-**Not in v1:** home-automation/device integration (designed for, see below), cloud hosting, passwords/accounts, push notifications, other languages, native apps.
+**Since v1:** lights by room, a thermostat page and camera popups from openHAB, Home Assistant and UniFi Protect, on the home Wi-Fi only. See [`docs/SMART-HOME.md`](docs/SMART-HOME.md).
+
+**Not in v1:** device task ingestion (designed for, see below), cloud hosting, passwords/accounts, push notifications, other languages, native apps.
 
 ## Stack and rationale
 
@@ -150,6 +152,9 @@ JSON under `/api`; send `X-Role: housekeeper|family` (advisory, see "Who are you
 | `GET/POST /grocery`, `PATCH /grocery/:id`, `POST /grocery/clear-bought` | Shopping list |
 | `GET/POST /requests`, `PATCH /requests/:id` | Requests; family moves `submitted -> approved -> done` |
 | `GET /log` | Family: history |
+| `GET /house`, `POST /house/lights/:id`, `GET/POST /house/thermostats[/:id]` | Lights by room and thermostats (home Wi-Fi only, see `docs/SMART-HOME.md`) |
+| `GET /house/setup`, `POST/PATCH/DELETE /house/rooms[/:id]`, `PUT /house/lights/:id` | Family: rooms and which lights are in them |
+| `GET /cameras`, `PATCH /cameras/:id`, `GET /cameras/:id/snapshot`, `GET /events` | Cameras, popup choice, snapshots, and the person-detected event stream (SSE) |
 
 For demos and tests only, `HOUSE_HUB_NOW=2026-10-16T09:00:00` starts the server with a pretend clock.
 

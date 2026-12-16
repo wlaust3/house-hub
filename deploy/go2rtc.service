@@ -1,0 +1,16 @@
+# go2rtc for House Hub's camera popups. Install: sudo cp deploy/go2rtc.service /etc/systemd/system/house-hub-go2rtc.service
+# Needs the go2rtc binary at /usr/local/bin/go2rtc (linux_arm64 release 1.9.14). See docs/SMART-HOME.md.
+[Unit]
+Description=go2rtc (live camera video for House Hub)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=wlaust3
+WorkingDirectory=/opt/apps/house-hub/data
+ExecStart=/usr/local/bin/go2rtc -c /opt/apps/house-hub/data/go2rtc.yaml
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

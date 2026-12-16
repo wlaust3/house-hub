@@ -2,5 +2,11 @@
 # Install: sudo cp deploy/house-hub.caddy /etc/caddy/sites/ && sudo caddy validate --config /etc/caddy/Caddyfile && sudo systemctl reload caddy
 # Only the dashboard port goes here. The signed-in port (3223) is for the Cloudflare Tunnel alone.
 http://house.lan {
-	reverse_proxy 127.0.0.1:3222
+	# Live camera video for the popups (go2rtc, deploy/go2rtc.service). See docs/SMART-HOME.md.
+	handle /video/* {
+		reverse_proxy 127.0.0.1:1984
+	}
+	handle {
+		reverse_proxy 127.0.0.1:3222
+	}
 }

@@ -47,6 +47,7 @@ const ACTION_KEY: Record<string, Key> = {
   "member.removed": "history.member.removed",
   "grocery.repeating": "history.grocery.repeating",
   "grocery.repeat_stopped": "history.grocery.repeatStopped",
+  "climate.set": "history.climate.set",
 };
 
 function line(r: LogRow): string {

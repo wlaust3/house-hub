@@ -79,3 +79,12 @@ export function requireMember(db, { team, aud, getKeys = cloudflareKeys(team) })
     next();
   };
 }
+
+// Lights, thermostats and cameras are for the home Wi-Fi only, never through the outside-access port.
+const LAN_ONLY = ["/api/house", "/api/cameras", "/api/events"];
+
+/** Middleware for the public port: hide the house's devices. */
+export function lanOnly(req, res, next) {
+  if (LAN_ONLY.some((p) => req.path === p || req.path.startsWith(`${p}/`))) return res.status(404).json({ error: "This only works on the home Wi-Fi." });
+  next();
+}

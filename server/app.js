@@ -11,6 +11,7 @@ import { groceryRouter, requestsRouter } from "./routes/lists.js";
 import { viewsRouter } from "./routes/views.js";
 import { householdRouter } from "./routes/household.js";
 import { googleRouter } from "./routes/google.js";
+import { houseRouter } from "./routes/house.js";
 import { HttpError } from "./services/context.js";
 import { sync } from "./services/sync.js";
 
@@ -21,11 +22,12 @@ const distDir = path.join(here, "..", "dist");
  * @param db        an open better-sqlite3 database (migrated)
  * @param opts.now  () => Date, injectable clock (tests). "today" is the local calendar date of `now()`.
  * @param opts.google the Google Calendar service (server/google/index.js); null in test mode
+ * @param opts.devices lights, thermostats and cameras (server/devices/index.js); null in test mode
  */
 export function createApp(db, opts = {}) {
   const now = opts.now ?? (() => new Date());
   const today = () => localDate(now());
-  const deps = { db, now, today, testFromId: opts.testFromId ?? null, google: opts.google };
+  const deps = { db, now, today, testFromId: opts.testFromId ?? null, google: opts.google, devices: opts.devices ?? null };
 
   const app = express();
   app.use(express.json({ limit: "100kb" }));
@@ -66,6 +68,7 @@ export function createApp(db, opts = {}) {
   app.use("/api", viewsRouter(deps));
   app.use("/api", householdRouter(deps));
   app.use("/api", googleRouter(deps));
+  app.use("/api", houseRouter(deps));
 
   // Future (not in v1): POST /api/tasks for device ingestion, protected by an API key.
   // See docs/DATA-MODEL.md "Future: device ingestion".
