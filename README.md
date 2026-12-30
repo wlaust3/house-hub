@@ -140,6 +140,7 @@ JSON under `/api`; send `X-Role: housekeeper|family` (advisory, see "Who are you
 
 | Endpoint | Purpose |
 | --- | --- |
+| `GET /version` | The id of the build being served; open pages reload when it changes |
 | `GET /home` | Everything the home screen needs: today's items, coming up, due soon, waiting requests |
 | `GET /calendar?month=YYYY-MM` | Month grid data (visit days, out days, tasks per day) |
 | `PATCH /instances/:id` | `{done}` tick/untick, `{note}` per-task note |

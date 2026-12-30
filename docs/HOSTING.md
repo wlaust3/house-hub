@@ -53,6 +53,8 @@ deploy/deploy.sh v0.2.0
 
 It first makes a live copy of the database (`data/backup-<date>.db`), because new versions may change the data format. Then it checks out the tag, builds, and restarts.
 
+**Open screens update themselves.** Within a few minutes of a deploy, the tablet and any open phones reload into the new version once nobody has touched them for 2 minutes (30 if something may be half filled in). A rollback reaches them the same way. The first deploy that has this feature still needs one manual refresh on each open screen.
+
 **Rollback:** `deploy/deploy.sh <previous tag>`. If the newer version changed the data format, also stop the service, copy back the backup taken just before that deploy, and start it again.
 
 ## Outside access (Cloudflare)
