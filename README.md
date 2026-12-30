@@ -140,6 +140,7 @@ JSON under `/api`; send `X-Role: housekeeper|family` (advisory, see "Who are you
 
 | Endpoint | Purpose |
 | --- | --- |
+| `GET /version` | The id of the build being served; open pages reload when it changes |
 | `GET /home` | Everything the home screen needs: today's items, coming up, due soon, waiting requests |
 | `GET /calendar?month=YYYY-MM` | Month grid data (visit days, out days, tasks per day) |
 | `PATCH /instances/:id` | `{done}` tick/untick, `{note}` per-task note |
@@ -150,7 +151,6 @@ JSON under `/api`; send `X-Role: housekeeper|family` (advisory, see "Who are you
 | `GET/POST /grocery`, `PATCH /grocery/:id`, `POST /grocery/clear-bought` | Shopping list |
 | `GET/POST /requests`, `PATCH /requests/:id` | Requests; family moves `submitted -> approved -> done` |
 | `GET /log` | Family: history |
-| `GET /version` | The id of the build being served; open pages reload when it changes |
 
 For demos and tests only, `HOUSE_HUB_NOW=2026-10-16T09:00:00` starts the server with a pretend clock.
 
