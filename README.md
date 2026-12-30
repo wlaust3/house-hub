@@ -150,6 +150,7 @@ JSON under `/api`; send `X-Role: housekeeper|family` (advisory, see "Who are you
 | `GET/POST /grocery`, `PATCH /grocery/:id`, `POST /grocery/clear-bought` | Shopping list |
 | `GET/POST /requests`, `PATCH /requests/:id` | Requests; family moves `submitted -> approved -> done` |
 | `GET /log` | Family: history |
+| `GET /version` | The id of the build being served; open pages reload when it changes |
 
 For demos and tests only, `HOUSE_HUB_NOW=2026-10-16T09:00:00` starts the server with a pretend clock.
 

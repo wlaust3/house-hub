@@ -17,6 +17,17 @@ import { sync } from "./services/sync.js";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.join(here, "..", "dist");
 
+// Read once, when the server starts: a deploy rebuilds dist/ before it restarts the server, and open
+// pages should only move to the new version once the new server is the one answering.
+function readBuildId() {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(distDir, "version.json"), "utf8")).build ?? null;
+  } catch {
+    return null; // not built
+  }
+}
+const builtId = readBuildId();
+
 /**
  * @param db        an open better-sqlite3 database (migrated)
  * @param opts.now  () => Date, injectable clock (tests). "today" is the local calendar date of `now()`.
@@ -35,6 +46,9 @@ export function createApp(db, opts = {}) {
     const row = db.prepare("SELECT COUNT(*) AS n FROM schedule WHERE active = 1").get();
     res.json({ ok: true, version: 1, visitDays: row.n });
   });
+
+  // Which build is being served. Open pages reload when it changes (web/src/autoUpdate.ts).
+  app.get("/api/version", (_req, res) => res.set("Cache-Control", "no-store").json({ build: opts.build ?? builtId }));
 
   // Who is using this device: a signed-in member (outside access) or the shared family dashboard.
   app.get("/api/me", (req, res) => res.json(req.member ? { device: "personal", member: req.member } : { device: "dashboard", member: null }));
